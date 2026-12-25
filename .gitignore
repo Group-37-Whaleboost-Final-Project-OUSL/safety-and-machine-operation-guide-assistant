@@ -8,7 +8,7 @@ Thumbs.db
 *.swp
 *~
 
-# Environment & Secrets (Global & Per-Service)
+# Environment & Secrets (Root & Per-Service)
 .env
 .env.*
 !.env.example
@@ -58,7 +58,7 @@ apps/mobile/ios/Pods/
 apps/mobile/ios/.symlinks/
 
 # ==========================================
-# REACT / NODE.JS (apps/web/ & services/backend/)
+# REACT / NODE.JS (apps/web/)
 # ==========================================
 node_modules/
 apps/web/dist/
@@ -78,7 +78,7 @@ pnpm-debug.log*
 .turbo/
 
 # ==========================================
-# PYTHON (apps/desktop/, services/, tests/)
+# PYTHON (apps/desktop/, services/, scripts/, tests/)
 # ==========================================
 __pycache__/
 *.py[cod]
@@ -92,7 +92,7 @@ env/
 ENV/
 .python-version
 
-# Desktop Packaging & Distribution (PyInstaller / setuptools)
+# Desktop & Service Packaging (PyInstaller / setuptools)
 apps/desktop/build/
 apps/desktop/dist/
 apps/desktop/*.spec
@@ -117,17 +117,23 @@ htmlcov/
 dump/
 
 # ==========================================
-# SMOGA AI, RAG & COMPUTER VISION (services/ai-engine/)
+# AI MODELS, RAG & DATA (services/ai-engine/ & data/)
 # ==========================================
-# Model Weights & Checkpoints (YOLOv8, Ollama, HuggingFace)
+# Binary Model Weights & Checkpoints (YOLOv8, Ollama, HuggingFace)
 *.pt
 *.pth
 *.onnx
 *.gguf
 *.bin
 *.safetensors
-services/ai-engine/weights/*
-!services/ai-engine/weights/.gitkeep
+
+# Keep model manifests in services/ai-engine/models/, ignore binary weights
+services/ai-engine/models/*
+!services/ai-engine/models/.gitkeep
+!services/ai-engine/models/*.json
+!services/ai-engine/models/*.yaml
+!services/ai-engine/models/*.yml
+!services/ai-engine/models/README.md
 
 # Vector Databases & Embeddings (ChromaDB)
 chroma_db/
@@ -135,16 +141,23 @@ vector_store/
 *.parquet
 *.faiss
 
-# Training Runs, Datasets & Knowledge Base Manuals (Stored in Drive/Roboflow)
+# Keep data/manifests/ tracked, ignore raw datasets & manuals (stored in Drive/Roboflow)
+data/*
+!data/manifests/
 runs/
 datasets/
-data/raw/
-data/processed/
 *.pdf
 !docs/**/*.pdf
 
 # Jupyter / Colab Checkpoints
 .ipynb_checkpoints/
+
+# ==========================================
+# INFRASTRUCTURE & DEPLOYMENT (infra/)
+# ==========================================
+infra/**/volumes/
+infra/**/backups/
+infra/**/*.tar.gz
 
 # ==========================================
 # QA & EVALUATION REPORTS (tests/)
