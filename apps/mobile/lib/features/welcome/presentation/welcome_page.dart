@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../auth/presentation/login_screen.dart';
+import '../../auth/presentation/widgets/auth_widgets.dart';
+
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
 
@@ -44,7 +47,12 @@ class WelcomePage extends StatelessWidget {
                         ),
                       ),
                       onPressed: () {
-                        // Add the next page here later
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            settings: const RouteSettings(name: loginRouteName),
+                            builder: (_) => const LoginScreen(),
+                          ),
+                        );
                       },
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
