@@ -11,6 +11,7 @@ class AiAnsweringPage extends StatelessWidget {
     this.onCameraPressed,
     this.onMicrophonePressed,
     this.onAlertPressed,
+    this.conversationContent,
   });
 
   /// Named route path for navigating to this page.
@@ -24,6 +25,9 @@ class AiAnsweringPage extends StatelessWidget {
 
   /// Callback invoked when the emergency alert button in the top bar is tapped.
   final VoidCallback? onAlertPressed;
+
+  /// Optional conversation view displayed in place of the greeting.
+  final Widget? conversationContent;
 
   /// Shows a temporary message when an action is not wired up yet.
   void _showUnavailableMessage(BuildContext context, String feature) {
@@ -91,6 +95,15 @@ class AiAnsweringPage extends StatelessWidget {
                                   ),
                                   IconButton(
                                     tooltip: 'Use microphone',
+                                    style: conversationContent == null
+                                        ? null
+                                        : IconButton.styleFrom(
+                                            backgroundColor: const Color(
+                                              0xFF454545,
+                                            ),
+                                            shape:
+                                                const RoundedRectangleBorder(),
+                                          ),
                                     color: const Color(0xFFAAAAAA),
                                     iconSize: 34,
                                     onPressed:
@@ -105,11 +118,15 @@ class AiAnsweringPage extends StatelessWidget {
                               ),
                             ),
                             // Wake-word guidance text.
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 20),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                              ),
                               child: Text(
-                                'Say key word to start the conversation',
-                                style: TextStyle(
+                                conversationContent == null
+                                    ? 'Say key word to start the conversation'
+                                    : 'Say key word to Stop the conversation',
+                                style: const TextStyle(
                                   color: Color(0xFFE5E5E5),
                                   fontSize: 16,
                                   height: 1.4,
@@ -117,27 +134,30 @@ class AiAnsweringPage extends StatelessWidget {
                               ),
                             ),
                             // Main greeting prompt positioned proportionally down the screen.
-                            Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                24,
-                                constraints.maxHeight * 0.2,
-                                24,
-                                24,
-                              ),
-                              child: Semantics(
-                                header: true,
-                                child: const Text(
-                                  'How can I help you',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 32,
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.2,
+                            if (conversationContent != null)
+                              conversationContent!
+                            else
+                              Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  24,
+                                  constraints.maxHeight * 0.2,
+                                  24,
+                                  24,
+                                ),
+                                child: Semantics(
+                                  header: true,
+                                  child: const Text(
+                                    'How can I help you',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 32,
+                                      fontWeight: FontWeight.w600,
+                                      height: 1.2,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
                           ],
                         ),
                       ),
