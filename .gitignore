@@ -27,6 +27,7 @@ Thumbs.db
 # ==========================================
 # FLUTTER / DART (apps/mobile/)
 # ==========================================
+*.dart_tool/
 apps/mobile/.dart_tool/
 apps/mobile/.flutter-plugins
 apps/mobile/.flutter-plugins-dependencies
