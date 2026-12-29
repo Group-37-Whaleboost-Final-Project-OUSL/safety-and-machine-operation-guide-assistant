@@ -3,9 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'ai_answering_page.dart';
 
 /// Step-by-step conversation preview using the shared AI answering layout.
+///
+/// Wraps [AiAnsweringPage] with an editable procedure request, sequential
+/// guided steps, confirmation reply handling, and per-step feedback actions.
 class AiProcedurePage extends StatefulWidget {
   const AiProcedurePage({super.key});
 
+  /// Named route path for navigating to this page.
   static const routeName = '/ai-procedure';
 
   @override
@@ -13,10 +17,15 @@ class AiProcedurePage extends StatefulWidget {
 }
 
 class _AiProcedurePageState extends State<AiProcedurePage> {
+  // Editable placeholder user messages for the sample procedure walkthrough.
   String _request = 'Guide me to step by step procedure to remove the bowl';
   String _confirmation = 'yes';
+
+  // Hidden after editing the initial request so stale steps are not shown.
   bool _showSampleProcedure = true;
 
+  /// Opens a dialog to edit either the initial procedure request or the
+  /// step confirmation reply.
   Future<void> _editMessage({required bool confirmation}) async {
     final original = confirmation ? _confirmation : _request;
     var draft = original;
@@ -66,12 +75,14 @@ class _AiProcedurePageState extends State<AiProcedurePage> {
       ),
     );
 
+    // Guard against unmounted context, cancellation, or no-op edits.
     if (!mounted || edited == null || edited == original) return;
     setState(() {
       if (confirmation) {
         _confirmation = edited;
       } else {
         _request = edited;
+        // Clear the sample walkthrough when the underlying request changes.
         _showSampleProcedure = false;
       }
     });
@@ -85,13 +96,16 @@ class _AiProcedurePageState extends State<AiProcedurePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Initial user request bubble.
             _MessageBubble(
               message: _request,
               widthFactor: 0.88,
               editTooltip: 'Edit procedure request',
               onEdit: () => _editMessage(confirmation: false),
             ),
+            // Sample procedure flow, or fallback notice if the request was edited.
             if (_showSampleProcedure) ...[
+              // Placeholder processing status indicator.
               const Padding(
                 padding: EdgeInsets.fromLTRB(56, 6, 0, 12),
                 child: Text(
@@ -105,12 +119,14 @@ class _AiProcedurePageState extends State<AiProcedurePage> {
                 question: 'Did you complete the step 1 to move to next step?',
               ),
               const SizedBox(height: 6),
+              // Compact user confirmation bubble for advancing to step 2.
               _MessageBubble(
                 message: _confirmation,
                 widthFactor: 0.36,
                 editTooltip: 'Edit step confirmation',
                 onEdit: () => _editMessage(confirmation: true),
               ),
+              // Only advance to step 2 when the user confirms with "yes".
               if (_confirmation.toLowerCase() == 'yes') ...[
                 const SizedBox(height: 52),
                 const _ProcedureStep(
@@ -141,6 +157,7 @@ class _AiProcedurePageState extends State<AiProcedurePage> {
   }
 }
 
+/// Right-aligned rounded bubble displaying a user message with an edit button.
 class _MessageBubble extends StatelessWidget {
   const _MessageBubble({
     required this.message,
@@ -149,9 +166,16 @@ class _MessageBubble extends StatelessWidget {
     required this.onEdit,
   });
 
+  /// Message text prefixed with "You: ".
   final String message;
+
+  /// Fractional width of the available row space occupied by this bubble.
   final double widthFactor;
+
+  /// Accessibility label / tooltip for the edit icon button.
   final String editTooltip;
+
+  /// Callback invoked when the edit icon button is tapped.
   final VoidCallback onEdit;
 
   @override
@@ -185,6 +209,7 @@ class _MessageBubble extends StatelessWidget {
               alignment: Alignment.centerRight,
               child: IconButton(
                 tooltip: editTooltip,
+                // Keep the icon compact inside the bubble while retaining hit padding.
                 style: IconButton.styleFrom(
                   minimumSize: const Size.square(32),
                   padding: const EdgeInsets.all(4),
@@ -201,7 +226,8 @@ class _MessageBubble extends StatelessWidget {
   }
 }
 
-/// Each answer keeps its own feedback selection.
+/// Renders a single guided procedure step with instruction, follow-up prompt,
+/// and action buttons. Each answer keeps its own feedback selection.
 class _ProcedureStep extends StatefulWidget {
   const _ProcedureStep({
     required this.number,
@@ -209,8 +235,13 @@ class _ProcedureStep extends StatefulWidget {
     required this.question,
   });
 
+  /// 1-based step index displayed in the heading and tooltips.
   final int number;
+
+  /// Actionable instruction text for this step.
   final String instruction;
+
+  /// Confirmation question asking whether the user finished this step.
   final String question;
 
   @override
@@ -218,8 +249,10 @@ class _ProcedureStep extends StatefulWidget {
 }
 
 class _ProcedureStepState extends State<_ProcedureStep> {
+  // Tracks user rating: true (helpful), false (unhelpful), or null (unset).
   bool? _helpful;
 
+  /// Displays a notice explaining that the shown step is placeholder content.
   void _showInformation() {
     showDialog<void>(
       context: context,
@@ -244,6 +277,7 @@ class _ProcedureStepState extends State<_ProcedureStep> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Expose the step label as a heading for screen readers.
         Semantics(
           header: true,
           child: Text(
@@ -268,6 +302,7 @@ class _ProcedureStepState extends State<_ProcedureStep> {
             height: 1.2,
           ),
         ),
+        // Compact feedback, info, and read-aloud action row for this step.
         Align(
           alignment: Alignment.centerLeft,
           child: IconButtonTheme(
@@ -280,6 +315,7 @@ class _ProcedureStepState extends State<_ProcedureStep> {
             ),
             child: Wrap(
               children: [
+                // Thumbs-up toggles helpful feedback on/off.
                 IconButton(
                   tooltip: 'Helpful step ${widget.number}',
                   color: const Color(0xFF999999),
@@ -294,6 +330,7 @@ class _ProcedureStepState extends State<_ProcedureStep> {
                     _helpful = _helpful == true ? null : true;
                   }),
                 ),
+                // Thumbs-down toggles unhelpful feedback on/off.
                 IconButton(
                   tooltip: 'Unhelpful step ${widget.number}',
                   color: const Color(0xFF999999),
@@ -315,6 +352,7 @@ class _ProcedureStepState extends State<_ProcedureStep> {
                   icon: const Icon(Icons.info),
                   onPressed: _showInformation,
                 ),
+                // Read-aloud button (placeholder until TTS is integrated).
                 IconButton(
                   tooltip: 'Read step ${widget.number} aloud',
                   color: const Color(0xFF999999),
