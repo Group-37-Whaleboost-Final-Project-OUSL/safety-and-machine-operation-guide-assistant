@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'features/ai_answering/presentation/ai_answering_page.dart';
-import 'features/ai_answering/presentation/ai_conversation_page.dart';
-import 'features/ai_answering/presentation/ai_procedure_page.dart';
+import 'core/router/app_router.dart';
 import 'features/welcome/presentation/welcome_page.dart';
 
 void main() {
@@ -37,11 +35,7 @@ class MyApp extends StatelessWidget {
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
       home: const WelcomePage(),
-      routes: {
-        AiAnsweringPage.routeName: (_) => const AiAnsweringPage(),
-        AiConversationPage.routeName: (_) => const AiConversationPage(),
-        AiProcedurePage.routeName: (_) => const AiProcedurePage(),
-      },
+      routes: AppRouter.routes,
     );
   }
 }
