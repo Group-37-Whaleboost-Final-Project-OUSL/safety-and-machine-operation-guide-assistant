@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Navbar extends StatefulWidget {
   const Navbar({super.key});
@@ -45,15 +45,15 @@ class _NavbarState extends State<Navbar> {
                   width: 55,
                   height: 45,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF405D70).withOpacity(0.9),
+                    color: const Color(0xFF405D70).withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(100),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.3),
+                      color: Colors.white.withValues(alpha: 0.3),
                       width: 1.5,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.15),
+                        color: Colors.black.withValues(alpha: 0.15),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
